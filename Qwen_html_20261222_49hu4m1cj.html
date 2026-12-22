@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ДомВетвей — Строительство домов на деревьях</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --forest: #2f5d3a;
+      --forest-dark: #1e3d26;
+      --moss: #6b8e4e;
+      --bark: #6b4423;
+      --bark-light: #8b5a2b;
+      --cream: #f5efe0;
+      --sand: #e8dcc4;
+      --leaf: #a8c28a;
+      --text: #2d2a26;
+      --text-soft: #5a5247;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      color: var(--text);
+      background: var(--cream);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Playfair Display', serif;
+      color: var(--forest-dark);
+      line-height: 1.2;
+    }
+
+    /* ===== ШАПКА ===== */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: rgba(245, 239, 224, 0.95);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--sand);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--forest-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 500;
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: var(--moss);
+      transition: width 0.3s;
+    }
+
+    nav a:hover { color: var(--forest); }
+    nav a:hover::after { width: 100%; }
+
+    /* ===== БАННЕР (3.jfif) ===== */
+    .banner {
+      position: relative;
+      height: 100vh;
+      min-height: 600px;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0;
+    }
+
+    .banner img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    .banner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(30, 61, 38, 0.55) 0%,
+        rgba(47, 93, 58, 0.35) 50%,
+        rgba(107, 68, 35, 0.45) 100%
+      );
+      z-index: 2;
+    }
+
+    .banner-content {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      color: var(--cream);
+      padding: 2rem;
+      max-width: 900px;
+    }
+
+    .banner-content h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      color: var(--cream);
+      margin-bottom: 1.5rem;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+
+    .banner-content p {
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      margin-bottom: 2rem;
+      opacity: 0.95;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 1rem 2.5rem;
+      background: var(--bark-light);
+      color: var(--cream);
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: all 0.3s;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: transparent;
+      border-color: var(--cream);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    /* ===== СЕКЦИИ ===== */
+    section {
+      padding: 6rem 2rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .section-title h2 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin-bottom: 1rem;
+    }
+
+    .section-title .accent {
+      display: inline-block;
+      color: var(--moss);
+      font-style: italic;
+    }
+
+    .section-title p {
+      color: var(--text-soft);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* ===== БЛОК ПРОЕКТА (1.jpg и 2.jfif) ===== */
+    .projects {
+      background: var(--cream);
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .project-card {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(47, 93, 58, 0.1);
+      transition: transform 0.4s, box-shadow 0.4s;
+    }
+
+    .project-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 50px rgba(47, 93, 58, 0.2);
+    }
+
+    .project-card img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .project-card-body {
+      padding: 2rem;
+    }
+
+    .project-card-body h3 {
+      font-size: 1.6rem;
+      margin-bottom: 0.8rem;
+      color: var(--forest-dark);
+    }
+
+    .project-card-body p {
+      color: var(--text-soft);
+      margin-bottom: 1rem;
+    }
+
+    .project-meta {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      padding-top: 1rem;
+      border-top: 1px solid var(--sand);
+      font-size: 0.9rem;
+      color: var(--moss);
+      font-weight: 600;
+    }
+
+    /* ===== РЕКЛАМНАЯ ВСТАВКА (4.jfif) ===== */
+    .promo {
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .promo-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 500px;
+      background: var(--forest-dark);
+      color: var(--cream);
+    }
+
+    .promo-image {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .promo-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s;
+    }
+
+    .promo:hover .promo-image img {
+      transform: scale(1.05);
+    }
+
+    .promo-text {
+      padding: 4rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .promo-text .tag {
+      display: inline-block;
+      background: var(--moss);
+      color: var(--cream);
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      width: fit-content;
+    }
+
+    .promo-text h2 {
+      color: var(--cream);
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .promo-text p {
+      margin-bottom: 2rem;
+      opacity: 0.9;
+      font-size: 1.1rem;
+    }
+
+    .promo-features {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .promo-features li {
+      padding: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .promo-features li::before {
+      content: '🌿';
+      font-size: 1.2rem;
+    }
+
+    /* ===== ПРЕИМУЩЕСТВА ===== */
+    .features {
+      background: var(--sand);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature {
+      background: #fff;
+      padding: 2.5rem 2rem;
+      border-radius: 16px;
+      text-align: center;
+      transition: transform 0.3s;
+    }
+
+    .feature:hover { transform: translateY(-8px); }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .feature p {
+      color: var(--text-soft);
+      font-size: 0.95rem;
+    }
+
+    /* ===== ФУТЕР ===== */
+    footer {
+      background: var(--forest-dark);
+      color: var(--cream);
+      padding: 3rem 2rem 1.5rem;
+      text-align: center;
+    }
+
+    footer .logo {
+      justify-content: center;
+      color: var(--cream);
+      margin-bottom: 1rem;
+    }
+
+    footer p {
+      opacity: 0.8;
+      margin-bottom: 1rem;
+    }
+
+    footer .copyright {
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(245, 239, 224, 0.15);
+      font-size: 0.9rem;
+      opacity: 0.6;
+    }
+
+    /* ===== АДАПТИВ ===== */
+    @media (max-width: 768px) {
+      header { padding: 1rem; }
+      nav ul { gap: 1rem; font-size: 0.9rem; }
+      nav ul li:nth-child(n+4) { display: none; }
+
+      .promo-inner { grid-template-columns: 1fr; }
+      .promo-image { height: 300px; }
+      .promo-text { padding: 3rem 2rem; }
+
+      section { padding: 4rem 1.5rem; }
+    }
+
+    @media (max-width: 480px) {
+      nav ul { display: none; }
+      .banner-content { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ШАПКА -->
+  <header>
+    <div class="logo">🌳 ДомВетвей</div>
+    <nav>
+      <ul>
+        <li><a href="#projects">Проекты</a></li>
+        <li><a href="#features">Преимущества</a></li>
+        <li><a href="#promo">Спецпредложение</a></li>
+        <li><a href="#contact">Контакты</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- БАННЕР (3.jfif) -->
+  <section class="banner">
+    <img src="3.jfif" alt="Дом на дереве в лесу" />
+    <div class="banner-content">
+      <h1>Дом, где живёт небо</h1>
+      <p>Строим уютные дома на деревьях — места, где просыпаешься с пением птиц и засыпаешь под шелест листвы. Природа ближе, чем вы думали.</p>
+      <a href="#projects" class="btn">Смотреть проекты</a>
+    </div>
+  </section>
+
+  <!-- БЛОК РАССКАЗА О ПОСТРОЕННЫХ ДОМАХ (1.jpg, 2.jfif) -->
+  <section id="projects" class="projects">
+    <div class="container">
+      <div class="section-title">
+        <h2>Наши <span class="accent">построенные</span> дома</h2>
+        <p>Каждый проект — это история семьи, живущей в гармонии с деревьями. Мы бережно вписываем дом в ландшафт, не нарушая природного ритма.</p>
+      </div>
+
+      <div class="project-grid">
+        <!-- Карточка 1 -->
+        <article class="project-card">
+          <img src="1.jpg" alt="Дом на дереве «Лесная сказка»" />
+          <div class="project-card-body">
+            <h3>«Лесная сказка»</h3>
+            <p>Двухэтажный дом на вековом дубе для семьи с двумя детьми. Панорамные окна в крону, открытая терраса и настоящая верёвочная лестница — мечта любого ребёнка воплощена в дереве и стекле.</p>
+            <div class="project-meta">
+              <span>📍 Подмосковье</span>
+              <span>📐 42 м²</span>
+              <span>🌳 Дуб</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Карточка 2 -->
+        <article class="project-card">
+          <img src="2.jfif" alt="Дом на дереве «Сосновый причал»" />
+        <div class="project-card-body">
+            <h3>«Сосновый причал»</h3>
+            <p>Компактный дом-студия на трёх соснах у озера. Идеальное место для уединения, творчества и долгих вечеров с книгой. Экологичные материалы, тёплый интерьер из кедра и мягкий свет lantern-ламп.</p>
+            <div class="project-meta">
+              <span>📍 Карелия</span>
+              <span>📐 28 м²</span>
+              <span>🌲 Сосна</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРЕИМУЩЕСТВА -->
+  <section id="features" class="features">
+    <div class="container">
+      <div class="section-title">
+        <h2>Почему <span class="accent">мы</span></h2>
+        <p>15 лет опыта, более 80 реализованных проектов и ни одного пострадавшего дерева.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature">
+          <div class="feature-icon">🌱</div>
+          <h3>Эко-подход</h3>
+          <p>Используем только сертифицированную древесину и безопасные крепления, не вредящие дереву.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🛠️</div>
+          <h3>Инженерный расчёт</h3>
+          <p>Каждый проект проходит проверку на ветровые и снеговые нагрузки — ваш дом надёжен в любую погоду.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🎨</div>
+          <h3>Индивидуальный дизайн</h3>
+          <p>Архитектор создаёт проект под ваше дерево, участок и мечты — никаких шаблонов.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🔑</div>
+          <h3>Под ключ</h3>
+          <p>От эскиза до новоселья — мы берём на себя всё: согласования, строительство, отделку.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- РЕКЛАМНАЯ ВСТАВКА (4.jfif) -->
+  <section id="promo" class="promo">
+    <div class="promo-inner">
+      <div class="promo-image">
+        <img src="4.jfif" alt="Уютный дом на дереве вечером" />
+      </div>
+      <div class="promo-text">
+        <span class="tag">🍂 Осенняя акция</span>
+        <h2>Ваш дом в кроне деревьев — со скидкой 15%</h2>
+        <p>Закажите проект до 31 декабря и получите бесплатный ландшафтный дизайн участка вокруг дома в подарок. Ограниченное количество мест на сезон 2027.</p>
+        <ul class="promo-features">
+          <li>Бесплатный выезд архитектора</li>
+          <li>3D-визуализация вашего проекта</li>
+          <li>Гарантия 10 лет на конструкцию</li>
+          <li>Рассрочка 0% на 12 месяцев</li>
+        </ul>
+        <a href="#contact" class="btn">Получить расчёт</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ФУТЕР -->
+  <footer id="contact">
+    <div class="logo">🌳 ДомВетвей</div>
+    <p>Строим дома на деревьях с 2011 года</p>
+    <p>📞 +7 (495) 000-00-00 &nbsp; • &nbsp; ✉ hello@domvetvey.ru</p>
+    <div class="copyright">© 2026 ДомВетвей. Все права защищены.</div>
+  </footer>
+
+</body>
+</html>
